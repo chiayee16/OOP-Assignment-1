@@ -1,4 +1,4 @@
-public class BubbleTeaOrder {
+public class BubbleTeaOrder implements Orderable {
     private String customerName;
     private String drinkName;
     private char cupSize;
@@ -6,30 +6,21 @@ public class BubbleTeaOrder {
     private double price;
     private int quantity;
     private boolean hasTopping;
-
-    //Constructor
     public BubbleTeaOrder() {
-        this.customerName = "Guest";
-        this.drinkName = "Milk Tea";
-        this.cupSize = 'M';
-        this.iceLevel = 80;
-        this.price = 8.00;
-        this.quantity = 1;
-        this.hasTopping = false;
+        this("Guest", "Milk Tea", 'M', 80, 8.00, 1, false);
     }
 
-    //Parameterized constructor
-    public BubbleTeaOrder(String customerName, String drinkName, char cupSize, int iceLevel, double price, int quantity, boolean hasTopping) {
-        this.customerName = customerName;
-        this.drinkName = drinkName;
-        this.cupSize = cupSize;
-        this.iceLevel = iceLevel;
-        this.price = price;
-        this.quantity = quantity;
-        this.hasTopping = hasTopping;
+    public BubbleTeaOrder(String customerName, String drinkName, char cupSize, 
+        int iceLevel, double price, int quantity, boolean hasTopping) {
+        setCustomerName(customerName);
+        setDrinkName(drinkName);
+        setCupSize(cupSize);
+        setIceLevel(iceLevel);
+        setPrice(price);
+        setQuantity(quantity);
+        setHasTopping(hasTopping);
     }
 
-    // Getters
     public String getCustomerName() {
         return customerName;
     }
@@ -58,17 +49,23 @@ public class BubbleTeaOrder {
         return hasTopping;
     }
 
-    // Setters
     public void setCustomerName(String customerName) {
-        this.customerName = customerName;
+        if (customerName != null && !customerName.trim().isEmpty()) {
+            this.customerName = customerName;
+        }
     }
 
     public void setDrinkName(String drinkName) {
-        this.drinkName = drinkName;
+        if (drinkName != null && !drinkName.trim().isEmpty()) {
+            this.drinkName = drinkName;
+        }
     }
 
     public void setCupSize(char cupSize) {
-        this.cupSize = cupSize;
+        char selectedSize = Character.toUpperCase(cupSize);
+        if (selectedSize == 'S' || selectedSize == 'M' || selectedSize == 'L') {
+            this.cupSize = selectedSize;
+        }
     }
 
     public void setIceLevel(int iceLevel) {
@@ -78,34 +75,53 @@ public class BubbleTeaOrder {
     }
 
     public void setPrice(double price) {
-        this.price = price;
+        if (price >= 0) {
+            this.price = price;
+        }
     }
 
     public void setQuantity(int quantity) {
-        this.quantity = quantity;
+        if (quantity >= 1) {
+            this.quantity = quantity;
+        }
     }
 
     public void setHasTopping(boolean hasTopping) {
-    this.hasTopping = hasTopping;
+        this.hasTopping = hasTopping;
     }
 
-    // Calculate the total order price
+    protected double calculateBasePricePerCup() {
+        double cupPrice = price;
+
+        if (cupSize == 'L') {
+            cupPrice = cupPrice + 2.00;
+        }
+
+        if (hasTopping) {
+            cupPrice = cupPrice + 1.50;
+        }
+
+        return cupPrice;
+    }
+
+    @Override
     public double calculateTotal() {
-    double cupPrice = price;
-    if (cupSize == 'L') {
-        cupPrice = cupPrice + 2;
+        return calculateBasePricePerCup() * quantity;
     }
-    if (hasTopping) {
-        cupPrice = cupPrice + 1.50;
-    }
-    return cupPrice * quantity;
-}
 
-    // Print the order receipt
+    @Override
+    public String getOrderType() {
+        return "Regular Bubble Tea";
+    }
+
     public void printReceipt() {
-        System.out.println("Customer : " + this.customerName);
-        System.out.println("Drink : " + this.drinkName);
-        System.out.println("Quantity : " + this.quantity);
-        System.out.println("Total : RM " + calculateTotal());
+        System.out.println("Order Type : " + getOrderType());
+        System.out.println("Customer   : " + customerName);
+        System.out.println("Drink      : " + drinkName);
+        System.out.println("Cup Size   : " + cupSize);
+        System.out.println("Ice Level  : " + iceLevel + "%");
+        System.out.println("Topping    : " + (hasTopping ? "Yes" : "No"));
+        System.out.println("Quantity   : " + quantity);
+        System.out.printf("Total      : RM %.2f%n", calculateTotal());
     }
 }
